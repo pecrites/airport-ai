@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>✈️ Assistant de Voyage IA</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 500px;
+      margin: 60px auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container" id="home">
+  <h2>✈️ Accompagnement aéroportuaire intelligent</h2>
+  <p>Un guide intelligent, sans stress.</p>
+  <button onclick="start()">Commencer</button>
+</div>
+
+<div class="container" id="form" style="display:none;">
+  <input id="flight" placeholder="Numéro de vol (ex : TK195)">
+  <input id="dest" placeholder="Destination finale (ex : Paris)">
+  <button onclick="analyze()">Analyser</button>
+</div>
+
+<div class="container" id="result" style="display:none;"></div>
+
+<script>
+  function start() {
+    document.getElementById("home").style.display = "none";
+    document.getElementById("form").style.display = "block";
+  }
+
+  async function analyze() {
+    const flight = document.getElementById("flight").value;
+    const dest = document.getElementById("dest").value;
+
+    const res = await fetch("/flight-info", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ flightNumber: flight, finalDestination: dest })
+    });
+
+    const data = await res.json();
+
+    document.getElementById("form").style.display = "none";
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result").innerHTML = `
+      <h3>✈️ Voyage détecté</h3>
+      <p><strong>Vol :</strong> ${data.flightNumber}</p>
+      <p><strong>Destination :</strong> ${data.finalDestination}</p>
+      <p>⏱️ Embarquement : ${data.minutesToBoarding} minutes</p>
+      <p>🔴 Analyse IA : ${data.risk}</p>
+      <p><strong>${data.instruction}</strong></p>
+    `;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("flight") && params.get("dest")) {
+    start();
+    document.getElementById("flight").value = params.get("flight");
+    document.getElementById("dest").value = params.get("dest");
+    setTimeout(analyze, 500);
+  }
+</script>
+
+</body>
+</html>

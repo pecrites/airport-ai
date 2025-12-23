@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎫 Billet & QR Code – Assistant de Voyage IA</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d1b2a;
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .ticket {
+      background: #1b263b;
+      padding: 25px;
+      border-radius: 14px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    .info {
+      margin: 12px 0;
+      font-size: 15px;
+    }
+
+    .qr {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 10px;
+      margin: 20px auto;
+      width: 200px;
+      height: 200px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #00b4d8;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    button:hover {
+      background: #0096c7;
+    }
+
+    .note {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="ticket">
+  <h2>🎫 Billet de Voyage</h2>
+
+  <div class="info"><strong>Vol :</strong> TK195</div>
+  <div class="info"><strong>Destination :</strong> Paris</div>
+  <div class="info"><strong>Statut :</strong> Enregistrement ouvert</div>
+
+  <!-- ✅ QR CODE AVEC IP RÉSEAU -->
+  <div class="qr">
+    <img
+      src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=http://192.168.43.52:3000/index.html?flight=TK195&dest=Paris"
+      width="200"
+      height="200"
+      alt="QR Code"
+    >
+  </div>
+
+  <!-- ✅ BOUTON AVEC IP RÉSEAU -->
+  <button onclick="openAssistant()">
+    📲 Ouvrir l’assistant de voyage
+  </button>
+
+  <div class="note">
+    Scannez le QR code pour être guidé automatiquement dans l’aéroport.
+  </div>
+</div>
+
+<script>
+  function openAssistant() {
+    window.location.href =
+      "http://192.168.43.52:3000/index.html?flight=TK195&dest=Paris";
+  }
+</script>
+
+</body>
+</html>
