@@ -1,27 +1,34 @@
 import express from "express";
 import cors from "cors";
+import axios from "axios";
+import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
+
+dotenv.config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// chemins
+// 📁 Dossier public
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-// servir le HTML
 app.use(express.static(path.join(__dirname, "public")));
 
-// =======================
-// API IA — ANALYSE VOL
-// =======================
-app.post("/flight-info", (req, res) => {
-  const { flightNumber, finalDestination, passengerType } = req.body;
+// =====================
+// API ANALYSE DE VOL
+// =====================
+app.post("/flight-info", async (req, res) => {
+  const { flightNumber, finalDestination } = req.body;
 
+  if (!flightNumber) {
+    return res.status(400).json({ error: "Numéro de vol manquant" });
+  }
+
+  // 🔁 MODE SIMULATION (pour tests publics)
   const minutesToBoarding = Math.floor(Math.random() * 30) + 1;
-  const hasStopover = passengerType === "transit";
+  const hasStopover = flightNumber.startsWith("TK");
 
   let risk = "Situation normale";
   let instruction = "Entrez calmement dans l’aéroport et dirigez-vous vers l’enregistrement.";
@@ -41,16 +48,17 @@ app.post("/flight-info", (req, res) => {
   });
 });
 
-// =======================
+// =====================
 // PAGE PRINCIPALE
-// =======================
+// =====================
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-// =======================
-app.listen(3000, "0.0.0.0", () => {
-  console.log("🚀 IA Aéroport active sur le réseau");
-  console.log("➡️ PC : http://localhost:3000");
-  console.log("➡️ Téléphone : http://172.20.10.7:3000");
+// =====================
+// LANCEMENT SERVEUR
+// =====================
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`🚀 IA Aéroport active sur le port ${PORT}`);
 });
